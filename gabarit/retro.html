@@ -162,13 +162,17 @@ const ENTREES = {
   'glisse':      [.5, 'transform:translateX(100%)', 'transform:none'],
   'rideau-haut': [.55, 'clip-path:inset(0 0 100% 0)', 'clip-path:inset(0 0 0 0)'],
   'boite':       [.55, 'clip-path:inset(50% 50% 50% 50%)', 'clip-path:inset(0 0 0 0)'],
+  'rond':        [.6, 'clip-path:circle(0% at 50% 49%)', 'clip-path:circle(80% at 50% 49%)'],
   'descente':    [.5, 'transform:translateY(-100%)', 'transform:none'],
   'diagonale':   [.6, 'clip-path:polygon(0 0,0 0,0 0)', 'clip-path:polygon(0 0,200% 0,0 200%)'],
-  'zoom':        [.5, 'opacity:0;transform:scale(1.25)', 'opacity:1;transform:none'],
-  'portes':      [.6, 'clip-path:inset(0 50% 0 50%)', 'clip-path:inset(0 0 0 0)'],
+  'glisse-gauche': [.5, 'transform:translateX(-100%)', 'transform:none'],
+  'volet-droite':  [.45, 'clip-path:inset(0 0 0 100%)', 'clip-path:inset(0 0 0 0)'],
+  'fente':       [.6, 'clip-path:inset(0 50% 0 50%)', 'clip-path:inset(0 0 0 0)'],
   'coin':        [.6, 'clip-path:circle(0% at 100% 0%)', 'clip-path:circle(145% at 100% 0%)'],
   'rideau-bas':  [.55, 'clip-path:inset(100% 0 0 0)', 'clip-path:inset(0 0 0 0)'],
+  'cercle-lent': [.8, 'clip-path:circle(0% at 50% 50%)', 'clip-path:circle(80% at 50% 50%)'],
 };
+// Le fondu ne sert qu'au premier écran : entre deux écrans chargés, il mélange leurs textes.
 const ORDRE = Object.keys(ENTREES);
 const ENTREES_CHIFFRE = ['up', 'pop', 'zin', 'sl']; // l'entrée des grands chiffres, à tour de rôle
 const TYPES = ['titre', 'texte', 'bascule', 'liste', 'chiffre', 'code', 'barres', 'kpis', 'terminal', 'fin'];

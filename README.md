@@ -95,7 +95,7 @@ Dans un `terminal`, une ligne qui commence par `>` ou `●` prend la couleur d'a
 | `parts` | une barre en parts à l'échelle, et sa légende ; champ `parts` : `[{ "valeur", "libelle" }]` | un total qui se découpe |
 | `echelle` | deux barres à l'échelle, la base et la valeur ; champs `base` (1 par défaut) et `libelleBase` | un multiple (×8) |
 
-**Les entrées.** Chaque écran entre à sa façon pendant que celui d'avant reste dessous : `fondu`, `cercle`, `montee`, `volet`, `cercle-bas`, `glisse`, `rideau-haut`, `boite`, `descente`, `diagonale`, `zoom`, `portes`, `coin`, `rideau-bas`. Sans champ `entree`, elles tournent dans cet ordre, et deux écrans qui se suivent n'entrent jamais de la même façon. Les grands chiffres ont aussi leur entrée, à tour de rôle : montée, rebond, zoom arrière, glissé.
+**Les entrées.** Chaque écran entre à sa façon pendant que celui d'avant reste dessous. Le premier écran entre en `fondu` ; les suivants prennent tour à tour `cercle`, `montee`, `volet`, `cercle-bas`, `glisse`, `rideau-haut`, `boite`, `rond`, `descente`, `diagonale`, `glisse-gauche`, `volet-droite`, `fente`, `coin`, `rideau-bas`, `cercle-lent`, et deux écrans qui se suivent n'entrent jamais de la même façon. Le champ `entree` en impose une ; évite `fondu` entre deux écrans chargés, il mélange leurs textes. Les grands chiffres ont aussi leur entrée, à tour de rôle : montée, rebond, zoom arrière, glissé.
 
 ## Voir, vérifier, rendre
 
