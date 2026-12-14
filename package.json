@@ -1,0 +1,21 @@
+{
+  "name": "retro-annee-claude-code",
+  "version": "1.0.0",
+  "description": "Ta rétro de l'année en vidéo, façon récap de fin d'année, avec tes vrais chiffres Claude Code et git, montée par Claude Code.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "verifier": "node scripts/verifier.mjs",
+    "conversations": "node scripts/mesurer-conversations.mjs",
+    "code": "node scripts/mesurer-code.mjs",
+    "apercu": "node scripts/apercu.mjs",
+    "planche": "node scripts/planche.mjs",
+    "rendre": "node scripts/rendre-video.mjs",
+    "demo": "node scripts/planche.mjs --donnees exemples/demo.json --sortie sortie/demo-planche.png && node scripts/rendre-video.mjs --donnees exemples/demo.json --sortie sortie/demo.mp4"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

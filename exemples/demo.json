@@ -1,0 +1,38 @@
+{
+  "_lisezmoi": "Données de démonstration : Sam n'existe pas et tous les chiffres sont fictifs. Copie ce fichier en donnees.json à la racine, puis remplace chaque texte et chaque chiffre par les tiens. Un chiffre affiché porte sa source dans « source » : la sortie d'un script de mesure, ou ce que tu as compté toi-même.",
+  "titre": "Rétro 2026 de Sam (démo)",
+  "signature": "Sam · 2026 · démo",
+  "langue": "fr-FR",
+  "police": "Archivo",
+  "couleurs": { "sombre": "#111318", "clair": "#f2efe8", "accent": "#f5c04a", "vif": "#e8553e" },
+  "tempo": 120,
+  "musique": null,
+  "ecrans": [
+    { "type": "titre", "fond": "sombre", "haut": "Mon année", "grand": "2026", "bas": "avec Claude Code." },
+    { "type": "bascule", "fond": "clair", "titre": "Janvier.", "avant": "Je code seul, le soir.", "apres": "Je code avec un agent." },
+    { "type": "chiffre", "fond": "accent", "valeur": 1287, "texte": "conversations avec Claude Code.", "note": "Une sur trois avant 9 h.", "source": "Fictif (dans la tienne : mesurer-conversations, « conversations »)" },
+    { "type": "barres", "fond": "sombre", "valeur": 214, "texte": "en novembre, mon mois record.", "serie": [31, 44, 58, 70, 66, 52, 49, 87, 120, 168, 214, 128], "source": "Fictif (« conversationsParMois »)" },
+    { "type": "chiffre", "fond": "vif", "valeur": 612, "suffixe": " h", "texte": "dans le terminal.", "note": "Le temps où au moins une conversation tournait.", "source": "Fictif (« heuresActives »)" },
+    { "type": "code", "fond": "sombre", "valeur": 184300, "texte": "lignes de code ajoutées.", "note": "Dans 14 dépôts.", "source": "Fictif (mesurer-code, « lignesCode »)" },
+    { "type": "liste", "fond": "sombre", "titre": "Ce que j'ai appris.", "elements": ["Rust", "Postgres", "les hooks", "les sous-agents", "MCP", "les tests d'abord"] },
+    { "type": "terminal", "fond": "sombre", "titre": "Mon projet de l'année.", "note": "Une app de facturation pour les artisans.", "chemin": "~/Code/factures", "lignes": [
+      "> ajoute l'export PDF des devis",
+      "● Read(src/devis.ts)",
+      "● Edit(src/export/pdf.ts)",
+      "● Bash(npm test)",
+      "  ⎿ 48 tests passent",
+      "● Bash(git commit -m \"Export PDF des devis\")",
+      "  ⎿ 1 fichier ajouté, 2 modifiés",
+      "> déploie en préproduction"
+    ] },
+    { "type": "kpis", "fond": "clair", "titre": "En production depuis mai.", "elements": [
+      { "valeur": 38, "libelle": "artisans qui l'utilisent", "source": "Fictif" },
+      { "valeur": 2140, "libelle": "factures envoyées", "source": "Fictif" },
+      { "valeur": 96, "suffixe": " %", "libelle": "payées à temps", "source": "Fictif" },
+      { "valeur": 0, "libelle": "relance à la main", "source": "Fictif" }
+    ] },
+    { "type": "texte", "fond": "sombre", "taille": 58, "lignes": ["Et 2027,", "*à quoi ça ressemble ?*"] },
+    { "type": "texte", "fond": "accent", "kick": "Ce que je garde", "lignes": ["Écrire la règle une fois.", "Laisser l'agent la tenir."] },
+    { "type": "fin", "fond": "sombre", "mesures": 3, "grand": "Sam", "bas": "Démo : chiffres fictifs.", "note": "Refais la tienne : retro-annee-claude-code" }
+  ]
+}

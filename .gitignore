@@ -1,0 +1,6 @@
+node_modules/
+# ce qui est à toi : tes chiffres, ta musique, ta vidéo
+donnees.json
+mesures/
+musique/
+sortie/
