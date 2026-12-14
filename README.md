@@ -5,15 +5,15 @@ Une vidéo verticale façon récap de fin d'année, un chiffre par écran, faite
 **Ouvre Claude Code dans ton dossier de code, colle ça :**
 
 ```text
-Je veux ma rétro 2026 en vidéo, façon récap de fin d'année : un chiffre par écran, avec mes vrais chiffres Claude Code et git. Fais-la avec le dépôt https://github.com/COMPTE/retro-annee-claude-code en suivant ces étapes, et arrête-toi chaque fois que je dois répondre.
+Je veux ma rétro 2026 en vidéo, façon récap de fin d'année : un chiffre par écran, avec mes vrais chiffres Claude Code et git. Fais-la avec le dépôt https://github.com/NicoNocturn/retro-annee-claude-code en suivant ces étapes, et arrête-toi chaque fois que je dois répondre.
 
 1. Installe. Clone le dépôt ici, puis lance npm install et npm run verifier dans son dossier. S'il manque quelque chose, dis-moi quoi installer et comment, puis attends.
 
 2. Mesure. Dans le dossier du dépôt, lance node scripts/mesurer-conversations.mjs --annee 2026 --sortie mesures/conversations.json. Pour le code, il faut le dossier qui contient mes dépôts : c'est celui où tu as été ouvert s'il en contient plusieurs, sinon demande-le-moi. Avant de compter, regarde quelles adresses git signent mes commits (git config user.email, git log dans deux ou trois dépôts) ; si j'en ai plusieurs, demande-moi lesquelles sont à moi. Puis lance node scripts/mesurer-code.mjs --dossier "<ce dossier>" --annee 2026 --sortie mesures/code.json, avec un --auteur par adresse. Si le script ne trouve qu'un dépôt, arrête-toi : le dossier est faux. Montre-moi ensuite les chiffres dans une table qui dit ce que compte chacun, avec la date de la première conversation trouvée.
 
-3. Interroge-moi. Pose-moi en une seule fois cinq questions au plus : le nom à signer, d'où je partais en janvier et où j'en suis, ce que j'ai appris, le projet dont je suis le plus fier (avec ses chiffres si j'en ai, et une commande que j'y ai tapée), ce que je veux pour 2027. Ne devine rien sur ma vie.
+3. Interroge-moi. Pose-moi en une seule fois cinq questions au plus, toutes facultatives : le nom à signer, ce qui a changé cette année dans ma façon de travailler, ce que j'ai appris, le projet dont je suis le plus fier (avec ses chiffres si j'en ai, et une commande que j'y ai tapée), ce que je veux pour l'an prochain. Ne devine rien sur ma vie, et n'invente pas d'histoire à partir de mes chiffres : la vidéo ne raconte que ce que je t'ai dit.
 
-4. Écris le scénario. Copie exemples/demo.json en donnees.json, retire son champ « _lisezmoi », et réécris ses écrans avec mes réponses et mes mesures : 10 à 14 écrans, un chiffre par écran, des phrases courtes. Chaque chiffre affiché, notes comprises, vient d'une mesure de l'étape 2 ou de ce que je t'ai dit, et l'écran porte sa source dans « source » ; aucun autre chiffre. Si mes conversations ne remontent pas à janvier, dis depuis quand (« depuis septembre »). Donne à chaque écran à chiffre un visuel qui lui va (champ « visuel ») ; laisse les entrées tourner seules. N'écris un écran « terminal » qu'avec des lignes que je t'ai données, sinon prends un autre type. Les types, visuels et champs sont dans le README du dépôt. Montre-moi le scénario écran par écran et attends mon accord.
+4. Écris le scénario. Copie exemples/demo.json en donnees.json, retire son champ « _lisezmoi », et remplace ses écrans par les miens : la démo montre les types d'écran, pas une trame à suivre. Choisis les écrans selon ce que mes mesures et mes réponses ont de plus parlant, 10 à 14 écrans, un chiffre par écran, des phrases courtes. Chaque chiffre affiché, notes comprises, vient d'une mesure de l'étape 2 ou de ce que je t'ai dit, et l'écran porte sa source dans « source » ; aucun autre chiffre. Si mes conversations ne remontent pas à janvier, dis depuis quand (« depuis septembre »). Donne à chaque écran à chiffre un visuel qui lui va (champ « visuel ») ; laisse les entrées tourner seules. N'écris un écran « terminal » qu'avec des lignes que je t'ai données, sinon prends un autre type. Les types, visuels et champs sont dans le README du dépôt. Montre-moi le scénario écran par écran et attends mon accord.
 
 5. Vérifie. Lance node scripts/planche.mjs, ouvre sortie/planche.png et regarde chaque écran. Corrige chaque débordement signalé et chaque texte qui tient mal, relance, jusqu'à zéro débordement, puis montre-moi la planche.
 
@@ -24,7 +24,7 @@ Je veux ma rétro 2026 en vidéo, façon récap de fin d'année : un chiffre par
 Rien ne sort de ma machine : les scripts ne sortent que des comptes, et tu ne mets dans la vidéo aucun nom de client, de dépôt privé ou de personne sans me le demander.
 ```
 
-Compte de 15 à 30 minutes, surtout pour répondre aux questions ; le rendu d'une minute de vidéo prend une minute environ. Le résultat fait 1080 × 1350, au format 4:5 du fil LinkedIn et d'Instagram.
+Compte de 15 à 30 minutes, surtout pour répondre aux questions ; le rendu d'une minute de vidéo prend une minute environ. Le résultat fait 1080 × 1350, au format 4:5 du fil LinkedIn et d'Instagram. Pour une autre année, change 2026 partout dans le prompt.
 
 ## Ce qu'il te faut
 
