@@ -2,12 +2,13 @@
 // en lisant les transcripts que Claude Code garde sur ta machine (~/.claude/projects/*/*.jsonl).
 // Ne sort que des comptes : aucun texte de message ne quitte ce script.
 //
-// Usage : node scripts/mesurer-conversations.mjs [--annee 2026] [--dossier ~/.claude/projects] [--pause 10]
+// Usage : node scripts/mesurer-conversations.mjs [--annee 2026] [--dossier ~/.claude/projects] [--pause 10] [--sortie mesures/conversations.json]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 
+if (process.argv.includes('--help')) { console.log('Usage : node scripts/mesurer-conversations.mjs [--annee 2026] [--dossier ~/.claude/projects] [--pause 10] [--sortie mesures/conversations.json]\nCompte tes conversations Claude Code d\'une année et tes heures actives. Rien que des comptes.'); process.exit(0); }
 const arg = (nom, defaut) => { const i = process.argv.indexOf('--' + nom); return i > 0 ? process.argv[i + 1] : defaut; };
 const ANNEE = +arg('annee', new Date().getFullYear());
 const DOSSIER = arg('dossier', path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects'));
@@ -38,7 +39,10 @@ function texteTape(o) {
 const vus = new Set(); // une conversation reprise recopie l'historique : chaque événement ne compte qu'une fois
 let conversations = 0, sansMessage = 0, messages = 0, cumul = 0, premiere = null, derniere = null;
 const tous = [], parMois = {}, messagesParMois = {};
+console.error(`Lecture de ${fichiers.length} transcripts dans ${DOSSIER}…`);
+let lus = 0;
 for (const f of fichiers) {
+  if (++lus % 500 === 0) console.error(`  ${lus}/${fichiers.length}`);
   const rl = readline.createInterface({ input: fs.createReadStream(f), crlfDelay: Infinity });
   const ts = []; let tapes = 0;
   for await (const ligne of rl) {
@@ -70,7 +74,7 @@ for (let i = 1; i < tous.length; i++) { const g = tous[i] - tous[i - 1]; if (g <
 const mois = Array.from({ length: 12 }, (_, k) => `${ANNEE}-${String(k + 1).padStart(2, '0')}`);
 const pic = mois.reduce((a, m) => ((parMois[m] || 0) > (parMois[a] || 0) ? m : a), mois[0]);
 const jour = t => t && new Date(t).toISOString().slice(0, 10);
-console.log(JSON.stringify({
+const resultat = JSON.stringify({
   annee: ANNEE,
   dossier: DOSSIER,
   fichiersLus: fichiers.length,
@@ -84,4 +88,7 @@ console.log(JSON.stringify({
   conversationsParMois: mois.map(m => parMois[m] || 0),
   messagesParMois: mois.map(m => messagesParMois[m] || 0),
   moisLePlusCharge: parMois[pic] ? pic : null,
-}, null, 1));
+}, null, 1);
+console.log(resultat);
+const SORTIE = arg('sortie', null);
+if (SORTIE) { fs.mkdirSync(path.dirname(path.resolve(SORTIE)), { recursive: true }); fs.writeFileSync(SORTIE, resultat + '\n'); console.error(`Écrit dans ${SORTIE}`); }

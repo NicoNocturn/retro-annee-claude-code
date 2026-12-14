@@ -10,10 +10,11 @@
   "ecrans": [
     { "type": "titre", "fond": "sombre", "haut": "Mon année", "grand": "2026", "bas": "avec Claude Code." },
     { "type": "bascule", "fond": "clair", "titre": "Janvier.", "avant": "Je code seul, le soir.", "apres": "Je code avec un agent." },
-    { "type": "chiffre", "fond": "accent", "valeur": 1287, "texte": "conversations avec Claude Code.", "note": "Une sur trois avant 9 h.", "source": "Fictif (dans la tienne : mesurer-conversations, « conversations »)" },
+    { "type": "chiffre", "fond": "accent", "visuel": "fil", "valeur": 1287, "texte": "conversations avec Claude Code.", "note": "Une sur trois avant 9 h.", "source": "Fictif (dans la tienne : mesurer-conversations, « conversations »)" },
     { "type": "barres", "fond": "sombre", "valeur": 214, "texte": "en novembre, mon mois record.", "serie": [31, 44, 58, 70, 66, 52, 49, 87, 120, 168, 214, 128], "source": "Fictif (« conversationsParMois »)" },
-    { "type": "chiffre", "fond": "vif", "valeur": 612, "suffixe": " h", "texte": "dans le terminal.", "note": "Le temps où au moins une conversation tournait.", "source": "Fictif (« heuresActives »)" },
+    { "type": "chiffre", "fond": "vif", "visuel": "cadran", "valeur": 612, "suffixe": " h", "texte": "dans le terminal.", "note": "Le temps où au moins une conversation tournait.", "source": "Fictif (« heuresActives »)" },
     { "type": "code", "fond": "sombre", "valeur": 184300, "texte": "lignes de code ajoutées.", "note": "Dans 14 dépôts.", "source": "Fictif (mesurer-code, « lignesCode »)" },
+    { "type": "chiffre", "fond": "clair", "visuel": "parts", "valeur": 57, "texte": "règles écrites pour Claude.", "parts": [ { "valeur": 38, "libelle": "mémoires" }, { "valeur": 12, "libelle": "règles" }, { "valeur": 7, "libelle": "CLAUDE.md" } ], "source": "Fictif (compte des fichiers de mémoire et de règles)" },
     { "type": "liste", "fond": "sombre", "titre": "Ce que j'ai appris.", "elements": ["Rust", "Postgres", "les hooks", "les sous-agents", "MCP", "les tests d'abord"] },
     { "type": "terminal", "fond": "sombre", "titre": "Mon projet de l'année.", "note": "Une app de facturation pour les artisans.", "chemin": "~/Code/factures", "lignes": [
       "> ajoute l'export PDF des devis",
@@ -25,14 +26,10 @@
       "  ⎿ 1 fichier ajouté, 2 modifiés",
       "> déploie en préproduction"
     ] },
-    { "type": "kpis", "fond": "clair", "titre": "En production depuis mai.", "elements": [
-      { "valeur": 38, "libelle": "artisans qui l'utilisent", "source": "Fictif" },
-      { "valeur": 2140, "libelle": "factures envoyées", "source": "Fictif" },
-      { "valeur": 96, "suffixe": " %", "libelle": "payées à temps", "source": "Fictif" },
-      { "valeur": 0, "libelle": "relance à la main", "source": "Fictif" }
-    ] },
-    { "type": "texte", "fond": "sombre", "taille": 58, "lignes": ["Et 2027,", "*à quoi ça ressemble ?*"] },
-    { "type": "texte", "fond": "accent", "kick": "Ce que je garde", "lignes": ["Écrire la règle une fois.", "Laisser l'agent la tenir."] },
+    { "type": "chiffre", "fond": "accent", "visuel": "cases", "valeur": 412, "texte": "factures envoyées le premier mois.", "source": "Fictif" },
+    { "type": "chiffre", "fond": "vif", "visuel": "echelle", "prefixe": "×", "valeur": 8, "base": 1, "libelleBase": "avant", "texte": "plus vite, ma suite de tests.", "source": "Fictif" },
+    { "type": "texte", "fond": "sombre", "taille": 58, "filigrane": "?", "lignes": ["Et 2027,", "*à quoi ça ressemble ?*"] },
+    { "type": "texte", "fond": "clair", "kick": "Ce que je garde", "lignes": ["Écrire la règle une fois.", "*Laisser l'agent la tenir.*"] },
     { "type": "fin", "fond": "sombre", "mesures": 3, "grand": "Sam", "bas": "Démo : chiffres fictifs.", "note": "Refais la tienne : retro-annee-claude-code" }
   ]
 }

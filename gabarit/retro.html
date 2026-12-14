@@ -6,7 +6,8 @@
 <!--
   Le gabarit de la vidéo. Aucun texte ni chiffre n'est écrit ici : tout vient du fichier de données
   (?donnees=/donnees.json par défaut). Trois modes :
-    (rien)     aperçu : le lecteur joue en boucle, la source de chaque chiffre est listée dessous ;
+    (rien)     aperçu : le lecteur joue en boucle, avec le son si une musique est déclarée,
+               et la source de chaque chiffre est listée dessous ;
     ?planche   tous les écrans à leur état final, côte à côte, avec les débordements signalés ;
     ?rendu     la page n'affiche que l'écran, et window.seekTo(t) le fige à l'instant t (rendu image par image).
 -->
@@ -22,19 +23,20 @@ body{margin:0;background:#0b0c0f;color:#e9e6df;font:16px/1.55 system-ui,sans-ser
 .bars i{flex:1;height:3px;background:color-mix(in srgb,currentColor 25%,transparent);position:relative;overflow:hidden}
 .bars i b{position:absolute;inset:0;background:currentColor;transform-origin:0 0;transform:scaleX(0)}
 .mark{position:absolute;left:18px;top:30px;font-size:15px;font-weight:500;z-index:5;letter-spacing:-.01em}
-.sc{position:absolute;inset:0;padding:96px 40px 48px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;overflow:hidden}
+.sc{position:absolute;inset:0;padding:96px 40px 48px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;overflow:hidden;z-index:1}
 .sc.on{opacity:1;visibility:visible}
+.sc.top{z-index:2}
+.sc>:not(.vis){position:relative}
 .sc.haut{justify-content:flex-start;padding-top:88px}
 .sc.bas{justify-content:flex-end}
-.f-sombre{background:var(--sombre);color:var(--clair)}
-.f-clair{background:var(--clair);color:var(--sombre)}
-.f-accent{background:var(--accent);color:var(--sombre)}
-.f-vif{background:var(--vif);color:var(--clair)}
+.f-sombre{background:var(--sombre);color:var(--clair);--fort:var(--accent)}
+.f-clair{background:var(--clair);color:var(--sombre);--fort:var(--vif)}
+.f-accent{background:var(--accent);color:var(--sombre);--fort:var(--sombre)}
+.f-vif{background:var(--vif);color:var(--clair);--fort:var(--clair)}
 /* sur le fond sombre, des traits fins ; sur les aplats de couleur, le plus gras */
 .f-sombre :is(.big,.t){font-weight:300}
 :is(.f-clair,.f-accent,.f-vif) :is(.big,.t){font-weight:900}
-.f-sombre .em{color:var(--accent)}
-.f-clair .em{color:var(--vif)}
+:is(.f-sombre,.f-clair) .em{color:var(--fort)}
 .big{font-size:150px;line-height:.9;letter-spacing:-.045em;white-space:nowrap}
 .t{font-size:44px;line-height:1.02;letter-spacing:-.025em;margin:0}
 .s{font-size:22px;line-height:1.25;margin:18px 0 0;max-width:24ch}
@@ -45,54 +47,99 @@ body{margin:0;background:#0b0c0f;color:#e9e6df;font:16px/1.55 system-ui,sans-ser
 .strike{position:relative;display:inline-block}
 .strike:after{content:"";position:absolute;left:-4px;right:-4px;top:55%;height:5px;background:var(--vif);transform:scaleX(0);transform-origin:0 50%}
 .f-vif .strike:after{background:var(--sombre)}
-.code{position:absolute;left:0;right:0;top:60px;height:190px;overflow:hidden;opacity:.14;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.code p{margin:0 0 9px;height:9px;background:currentColor}
 .term{margin-top:18px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,#000 30%,var(--sombre));font:12.5px/1.5 'JetBrains Mono',ui-monospace,monospace;color:var(--clair)}
 .term-top{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);opacity:.75;font-size:11.5px}
 .term-top b{color:var(--accent);font-weight:400}
 .term pre{margin:0;padding:10px 12px;font:inherit;white-space:pre;overflow:hidden}
 .term .g{opacity:.55}.term .a{color:var(--accent)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;margin-top:30px}
-.kpis .kb{display:block;font-size:56px;line-height:1;letter-spacing:-.035em;font-weight:inherit}
+.kpis .kb{display:block;font-size:56px;line-height:1;letter-spacing:-.035em}
 .f-sombre .kpis .kb{font-weight:300;color:var(--accent)}
 :is(.f-clair,.f-accent,.f-vif) .kpis .kb{font-weight:900}
 .kpis .lib{font-size:15px;line-height:1.25;display:block;margin-top:6px;opacity:.8}
 .histo{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:30px}
 .histo div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .histo i{display:block;width:100%;background:currentColor;opacity:.35;transform-origin:50% 100%}
-.histo i.max{opacity:1}
-.f-sombre .histo i.max{background:var(--accent)}
+.histo i.max{opacity:1;background:var(--fort)}
 .histo small{font-size:12px;margin-top:6px;opacity:.7}
 
-/* ---------- TRANSITIONS : tout le mouvement de la vidéo tient dans ce bloc ----------
-   .up    : le texte monte en fondu ; .d1 à .d4 décalent son entrée
-   .wipe  : le texte se dévoile de gauche à droite
-   .strike: la ligne barrée de l'écran « bascule »
-   .ln    : une ligne du terminal qui s'affiche ; .barre : une barre du graphique qui pousse ; .code défile
-   Le compteur des grands chiffres (1,3 s) vit dans le script : DUREE_COMPTEUR. */
+/* ---------- les visuels de fond (champ « visuel » des écrans à chiffre, « filigrane » des titres et textes) ---------- */
+.vis{position:absolute;pointer-events:none}
+.code{left:0;right:0;top:60px;height:190px;overflow:hidden;opacity:.14;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.code p{margin:0 0 9px;height:9px;background:currentColor}
+.marq{inset:0;overflow:hidden;opacity:.1;display:flex;flex-direction:column;justify-content:center}
+.marq b{display:block;white-space:nowrap;font-size:118px;font-weight:900;line-height:1.02;color:transparent;-webkit-text-stroke:1.5px currentColor}
+.feed{left:40px;right:40px;top:60px;bottom:40px;overflow:hidden;opacity:.13;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent)}
+.feed p{height:16px;margin:0 0 10px;background:currentColor}
+.feed p.moi{margin-left:auto;background:var(--fort)}
+.f-accent .feed,.f-vif .feed{opacity:.08}
+.ring{left:0;top:0;width:540px;height:675px}
+.ring .arc{fill:none;stroke:currentColor;stroke-opacity:.13;stroke-width:34;stroke-dasharray:1257;stroke-dashoffset:1257;transform-origin:270px 330px;transform:rotate(-90deg)}
+.ring .hand{stroke:currentColor;stroke-opacity:.22;stroke-width:6;transform-origin:270px 330px}
+.cases{display:block;margin-top:26px;overflow:visible}
+.cases rect{fill:currentColor;opacity:0}
+.cases-lg{font-size:13px;opacity:.7;margin:8px 0 0}
+.parts{margin-top:30px}
+.parts .bar{display:flex;height:26px;gap:2px}
+.parts .seg{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.parts .seg:nth-child(1){background:var(--fort)}.parts .seg:nth-child(n+3){opacity:.45}
+.parts .lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.parts .lg i{display:inline-block;width:10px;height:10px;margin-right:6px;background:currentColor}
+.parts .lg span:nth-child(1) i{background:var(--fort)}.parts .lg span:nth-child(n+3) i{opacity:.45}
+.mise,.gain{bottom:48px;width:34px;background:currentColor}
+.mise{right:96px;opacity:.55}
+.gain{right:40px;height:240px;transform-origin:50% 100%;transform:scaleY(0)}
+.mise-l{right:92px;font-size:13px}
+.qm{right:-40px;top:20px;font-size:600px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px var(--fort);opacity:0}
+
+/* ---------- TRANSITIONS : tout le mouvement de la vidéo tient dans ce bloc et dans ENTREES (script) ----------
+   ENTREES : l'entrée de chaque écran (cercle qui s'ouvre, volets, glissés…), l'écran d'avant reste dessous le temps qu'elle se joue.
+   Dans un écran : .up monte en fondu (.d1 à .d4 décalent) ; .pop, .zin, .sl sont les entrées des grands chiffres ;
+   .wipe dévoile de gauche à droite ; le reste anime les visuels. Le compteur des grands chiffres vit dans le script (DUREE_COMPTEUR). */
 .on .up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
 .on .d1{animation-delay:.25s}.on .d2{animation-delay:.6s}.on .d3{animation-delay:1.1s}.on .d4{animation-delay:1.6s}
 @keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.on .pop{animation:pop .7s cubic-bezier(.3,1.4,.5,1) both;transform-origin:0 60%}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.on .zin{animation:zin .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}
+@keyframes zin{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
+.on .sl{animation:sl .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sl{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
 .on .wipe{animation:wipe .6s cubic-bezier(.7,0,.2,1) both}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .on .strike:after{animation:grow .5s 1.3s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes grow{to{transform:scaleX(1)}}
 .term .ln{opacity:0}
-.on .ln{animation:apparait .01s linear both}
+.on .ln,.on .cases rect{animation:apparait .01s linear both}
 @keyframes apparait{from{opacity:0}to{opacity:1}}
 .on .barre{animation:pousse .8s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pousse{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .on .code>div{animation:defile 3.2s linear both}
 @keyframes defile{from{transform:translateY(0)}to{transform:translateY(-600px)}}
-@media(prefers-reduced-motion:reduce){.on :is(.up,.wipe,.code>div,.barre){animation:none}}
+.on .marq b{animation:mq 8s linear both}.on .marq b.r{animation-name:mqr}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-420px)}}
+@keyframes mqr{from{transform:translateX(-420px)}to{transform:translateX(0)}}
+.on .feed>div{animation:feed 3.9s linear both}
+@keyframes feed{from{transform:translateY(0)}to{transform:translateY(-560px)}}
+.on .ring .arc{animation:arc 1.6s cubic-bezier(.3,0,.2,1) both}
+@keyframes arc{to{stroke-dashoffset:0}}
+.on .ring .hand{animation:hand 1.6s cubic-bezier(.3,0,.2,1) both}
+@keyframes hand{from{transform:rotate(0)}to{transform:rotate(1440deg)}}
+.on .parts .seg{animation:grow .7s cubic-bezier(.7,0,.2,1) .5s forwards}
+.on .gain{animation:gain 1s cubic-bezier(.7,0,.2,1) .7s forwards}
+@keyframes gain{to{transform:none}}
+.on .qm{animation:qm 3.6s cubic-bezier(.2,.8,.2,1) .3s both}
+@keyframes qm{from{opacity:0;transform:rotate(-14deg) scale(.8)}to{opacity:.22;transform:rotate(4deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.sc.on,.on :is(.up,.pop,.zin,.sl,.wipe,.code>div,.barre,.marq b,.feed>div,.qm){animation:none}}
 /* ---------- fin des transitions ---------- */
 
 /* ---------- l'aperçu autour de l'écran ---------- */
 .page{max-width:1100px;margin:0 auto;padding:32px 20px}
 .page h1{font-weight:400;font-size:28px;margin:0 0 20px}
 .player{max-width:500px}
-.ctl{display:flex;gap:10px;margin-top:12px;align-items:center}
+.ctl{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
 .ctl button{font:500 15px system-ui;background:#e9e6df;color:#111;border:0;padding:10px 16px;min-height:44px;cursor:pointer}
+.ctl button.alt{background:transparent;color:#e9e6df;outline:1px solid #3a3d45}
 .ctl .clock{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.7}
 table{border-collapse:collapse;width:100%;font-size:15px;margin-top:32px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2d35;vertical-align:top}
@@ -105,7 +152,27 @@ th{font-weight:500;opacity:.7}
 const Q = new URLSearchParams(location.search);
 const RENDU = Q.has('rendu'), PLANCHE = Q.has('planche');
 const DUREE_COMPTEUR = 1.3; // secondes que met un grand chiffre à monter jusqu'à sa valeur
+// Les entrées d'écran : [durée en s, état de départ, état d'arrivée]. Sans champ « entree », elles tournent dans cet ordre.
+const ENTREES = {
+  'fondu':       [.4, 'opacity:0', 'opacity:1'],
+  'cercle':      [.6, 'clip-path:circle(0% at 50% 50%)', 'clip-path:circle(80% at 50% 50%)'],
+  'montee':      [.55, 'transform:translateY(100%)', 'transform:none'],
+  'volet':       [.55, 'clip-path:inset(0 100% 0 0)', 'clip-path:inset(0 0 0 0)'],
+  'cercle-bas':  [.6, 'clip-path:circle(0% at 50% 86%)', 'clip-path:circle(115% at 50% 86%)'],
+  'glisse':      [.5, 'transform:translateX(100%)', 'transform:none'],
+  'rideau-haut': [.55, 'clip-path:inset(0 0 100% 0)', 'clip-path:inset(0 0 0 0)'],
+  'boite':       [.55, 'clip-path:inset(50% 50% 50% 50%)', 'clip-path:inset(0 0 0 0)'],
+  'descente':    [.5, 'transform:translateY(-100%)', 'transform:none'],
+  'diagonale':   [.6, 'clip-path:polygon(0 0,0 0,0 0)', 'clip-path:polygon(0 0,200% 0,0 200%)'],
+  'zoom':        [.5, 'opacity:0;transform:scale(1.25)', 'opacity:1;transform:none'],
+  'portes':      [.6, 'clip-path:inset(0 50% 0 50%)', 'clip-path:inset(0 0 0 0)'],
+  'coin':        [.6, 'clip-path:circle(0% at 100% 0%)', 'clip-path:circle(145% at 100% 0%)'],
+  'rideau-bas':  [.55, 'clip-path:inset(100% 0 0 0)', 'clip-path:inset(0 0 0 0)'],
+};
+const ORDRE = Object.keys(ENTREES);
+const ENTREES_CHIFFRE = ['up', 'pop', 'zin', 'sl']; // l'entrée des grands chiffres, à tour de rôle
 const TYPES = ['titre', 'texte', 'bascule', 'liste', 'chiffre', 'code', 'barres', 'kpis', 'terminal', 'fin'];
+const VISUELS = ['fil', 'cadran', 'cases', 'parts', 'echelle'];
 const FONDS = ['sombre', 'clair', 'accent', 'vif'];
 
 function erreur(msg) {
@@ -128,8 +195,12 @@ try {
 const E = D.ecrans;
 if (!Array.isArray(E) || !E.length) erreur('Le fichier de données n\'a pas d\'écrans (clé « ecrans »).');
 E.forEach((e, k) => {
+  const ou = `Écran ${k + 1} (${e.type})`;
   if (!TYPES.includes(e.type)) erreur(`Écran ${k + 1} : type « ${e.type} » inconnu. Types possibles : ${TYPES.join(', ')}.`);
-  if (e.fond && !FONDS.includes(e.fond)) erreur(`Écran ${k + 1} : fond « ${e.fond} » inconnu. Fonds possibles : ${FONDS.join(', ')}.`);
+  if (e.fond && !FONDS.includes(e.fond)) erreur(`${ou} : fond « ${e.fond} » inconnu. Fonds possibles : ${FONDS.join(', ')}.`);
+  if (e.entree && !ENTREES[e.entree]) erreur(`${ou} : entrée « ${e.entree} » inconnue. Entrées possibles : ${ORDRE.join(', ')}.`);
+  if (e.visuel && (e.type !== 'chiffre' || !VISUELS.includes(e.visuel))) erreur(`${ou} : visuel « ${e.visuel} » impossible. Un écran « chiffre » prend : ${VISUELS.join(', ')}.`);
+  if (e.visuel === 'parts' && !(e.parts || []).length) erreur(`${ou} : le visuel « parts » demande une liste « parts » ({ valeur, libelle }).`);
 });
 document.title = D.titre || 'Rétro de l\'année';
 const C = D.couleurs || {};
@@ -151,37 +222,66 @@ const TEMPO = +D.tempo || 120, MESURE = 240 / TEMPO;
 let minMesures = 2; while (minMesures * MESURE < 3.9) minMesures += 2; // au moins 4 s par écran, en mesures paires
 const DUR = E.map(e => (+e.mesures || minMesures) * MESURE);
 const T = DUR.reduce((a, b) => a + b, 0), DEB = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const ENT = E.map((e, i) => e.entree || (i ? ORDRE[1 + (i - 1) % (ORDRE.length - 1)] : 'fondu'));
 
 // ---------- les écrans ----------
 const d = k => ` d${Math.min(4, k)}`; // décalage d'entrée
-function compteur(e, cls = 'big up') {
+let nChiffre = 0;
+const entreeChiffre = () => ENTREES_CHIFFRE[nChiffre++ % ENTREES_CHIFFRE.length];
+const accent = e => (e.fond === 'sombre' || !e.fond ? ' em' : '');
+function compteur(e, cls) {
   const v = +e.valeur;
   return `<div class="${cls}">${esc(e.prefixe)}<span data-n="${v}" data-dec="${(String(e.valeur).split('.')[1] || '').length}">${nombre(v)}</span>${esc(e.suffixe)}</div>`;
 }
 const notes = (e, k = 1) => (e.texte ? `<p class="s up${d(k)}">${txt(e.texte)}</p>` : '') + (e.note ? `<p class="xs up${d(k + 1)}">${txt(e.note)}</p>` : '');
+let graine = 7; const hasard = () => (graine = graine * 16807 % 2147483647);
+const VIS = {
+  // un fil de conversation qui défile derrière le chiffre ; une bulle sur trois est la tienne
+  fil: () => `<div class="vis feed" aria-hidden="true"><div>${Array.from({ length: 44 }, (_, k) => `<p class="${k % 3 === 0 ? 'moi' : ''}" style="width:${22 + hasard() % 46}%"></p>`).join('')}</div></div>`,
+  // un cadran dont l'aiguille fait quatre tours
+  cadran: () => `<svg class="vis ring" viewBox="0 0 540 675" aria-hidden="true"><circle class="arc" cx="270" cy="330" r="200"/><line class="hand" x1="270" y1="330" x2="270" y2="150"/></svg>`,
+  // une case par unité (ou par paquet, au-delà de 600), qui se remplissent au rythme du compteur
+  cases: e => { const v = Math.max(0, Math.round(+e.valeur)), par = Math.max(1, Math.ceil(v / 600)), n = Math.ceil(v / par), col = 41, pas = 11.22;
+    let h = ''; for (let k = 0; k < n; k++) h += `<rect x="${((k % col) * pas).toFixed(1)}" y="${(Math.floor(k / col) * pas).toFixed(1)}" width="9" height="9" style="animation-delay:${(DUREE_COMPTEUR * (1 - Math.cbrt(1 - k / n))).toFixed(3)}s"/>`;
+    return `<svg class="cases" width="460" height="${(Math.ceil(n / col) * pas).toFixed(0)}" aria-hidden="true">${h}</svg>${par > 1 ? `<p class="cases-lg">Une case = ${nombre(par)}</p>` : ''}`; },
+  // une barre en parts, à l'échelle, et sa légende
+  parts: e => { const s = e.parts.reduce((a, p) => a + +p.valeur, 0) || 1;
+    return `<div class="parts"><div class="bar">${e.parts.map((p, k) => `<i class="seg" style="width:${(+p.valeur / s * 100).toFixed(2)}%;animation-delay:${(0.5 + k * 0.3).toFixed(2)}s"></i>`).join('')}</div><div class="lg">${e.parts.map(p => `<span><i></i>${nombre(+p.valeur)} ${txt(p.libelle)}</span>`).join('')}</div></div>`; },
+  // deux barres à l'échelle : la base (1 par défaut) et la valeur
+  echelle: e => { const b = +(e.base ?? 1), v = +e.valeur || 1, h = Math.max(3, 240 * b / v);
+    return `<i class="vis mise" style="height:${h.toFixed(1)}px"></i><i class="vis gain"></i>${e.libelleBase ? `<span class="vis mise-l" style="bottom:${(h + 56).toFixed(0)}px">${txt(e.libelleBase)}</span>` : ''}`; },
+};
+const marq = s => `<div class="vis marq" aria-hidden="true">${Array.from({ length: 6 }, (_, k) => `<b class="${k % 2 ? 'r' : ''}">${Array(5).fill(esc(s)).join(' ')}</b>`).join('')}</div>`;
 const ECRANS = {
-  titre: e => `${e.haut ? `<p class="t up">${txt(e.haut)}</p>` : ''}<div class="big up d1 em">${txt(e.grand)}</div>${e.bas ? `<p class="s up d2">${txt(e.bas)}</p>` : ''}`,
-  texte: e => `${e.kick ? `<p class="kick up">${txt(e.kick)}</p>` : ''}${(e.lignes || []).map((l, k) => `<p class="t up${k ? d(k * 2) : ''}"${e.taille ? ` style="font-size:${+e.taille}px"` : ''}>${txt(l)}</p>`).join('')}${e.note ? `<p class="xs up d4">${txt(e.note)}</p>` : ''}`,
+  titre: e => `${e.filigrane === false ? '' : marq(e.filigrane || String(e.grand ?? '').replace(/\*/g, ''))}${e.haut ? `<p class="t up">${txt(e.haut)}</p>` : ''}<div class="big up d1 em">${txt(e.grand)}</div>${e.bas ? `<p class="s up d2">${txt(e.bas)}</p>` : ''}`,
+  texte: e => `${e.filigrane ? `<div class="vis qm" aria-hidden="true">${esc(e.filigrane)}</div>` : ''}${e.kick ? `<p class="kick up">${txt(e.kick)}</p>` : ''}${(e.lignes || []).map((l, k) => `<p class="t up${k ? d(k * 2) : ''}"${e.taille ? ` style="font-size:${+e.taille}px"` : ''}>${txt(l)}</p>`).join('')}${e.note ? `<p class="xs up d4">${txt(e.note)}</p>` : ''}`,
   bascule: e => `<p class="t up">${txt(e.titre)}</p><p class="s up d1" style="font-size:30px;max-width:none"><span class="strike">${txt(e.avant)}</span></p><p class="t up d4 em" style="margin-top:24px">${txt(e.apres)}</p>`,
   liste: e => `<p class="t up">${txt(e.titre)}</p><div class="stack">${(e.elements || []).map((x, k, a) => `<span class="up${d(1 + Math.floor(k * 4 / a.length))}">${txt(x)}</span>`).join('')}</div>${e.note ? `<p class="xs up d4">${txt(e.note)}</p>` : ''}`,
-  chiffre: e => compteur(e, 'big up' + (e.fond === 'sombre' || !e.fond ? ' em' : '')) + notes(e),
-  code: e => { let s = 7; const lignes = Array.from({ length: 110 }, () => { s = s * 16807 % 2147483647; const w = 12 + s % 70; s = s * 16807 % 2147483647; return `<p style="width:${w}%;margin-left:${(s % 5) * 18}px"></p>`; }).join('');
-    return `<div class="code" aria-hidden="true"><div>${lignes}</div></div><div style="position:relative">${compteur(e, 'big up' + (e.fond === 'sombre' || !e.fond ? ' em' : ''))}${notes(e)}</div>`; },
+  chiffre: e => { const derriere = ['fil', 'cadran', 'echelle'].includes(e.visuel), dessous = ['cases', 'parts'].includes(e.visuel);
+    return (derriere ? VIS[e.visuel](e) : '') + compteur(e, 'big ' + entreeChiffre() + accent(e)) + notes(e) + (dessous ? VIS[e.visuel](e) : ''); },
+  code: e => { const lignes = Array.from({ length: 110 }, () => { const w = 12 + hasard() % 70; return `<p style="width:${w}%;margin-left:${(hasard() % 5) * 18}px"></p>`; }).join('');
+    return `<div class="vis code" aria-hidden="true"><div>${lignes}</div></div>${compteur(e, 'big ' + entreeChiffre() + accent(e))}${notes(e)}`; },
   barres: e => { const v = e.serie || [], max = Math.max(...v, 1), im = v.indexOf(Math.max(...v)); const et = e.etiquettes || (v.length === 12 ? 'JFMAMJJASOND'.split('') : v.map(() => ''));
-    return compteur(e, 'big up' + (e.fond === 'sombre' || !e.fond ? ' em' : '')) + notes(e) +
+    return compteur(e, 'big ' + entreeChiffre() + accent(e)) + notes(e) +
       `<div class="histo up d1">${v.map((x, k) => `<div><i class="barre${k === im ? ' max' : ''}" style="height:${(x / max * 100).toFixed(1)}%;animation-delay:${(0.4 + k * 0.06).toFixed(2)}s"></i><small>${esc(et[k])}</small></div>`).join('')}</div>`; },
   kpis: e => `${e.titre ? `<p class="t up" style="font-size:36px">${txt(e.titre)}</p>` : ''}<div class="kpis">${(e.elements || []).slice(0, 4).map((x, k) => `<div class="up${d(k + 1)}">${compteur(x, 'kb')}<span class="lib">${txt(x.libelle)}</span></div>`).join('')}</div>${e.note ? `<p class="xs up d4">${txt(e.note)}</p>` : ''}`,
   terminal: (e, i) => { const n = (e.lignes || []).length, pas = Math.min(0.5, Math.max(0.15, (DUR[i] - 1.6) / Math.max(1, n)));
-    const couleur = l => { const h = esc(l); if (/^[>❯●⏺]/.test(l)) return `<span class="a">${esc(l.slice(0, 1))}</span>${esc(l.slice(1))}`; if (/^\s*⎿/.test(l)) return `<span class="g">${h}</span>`; return h; };
+    const couleur = l => { if (/^[>❯●⏺]/.test(l)) return `<span class="a">${esc(l.slice(0, 1))}</span>${esc(l.slice(1))}`; if (/^\s*⎿/.test(l)) return `<span class="g">${esc(l)}</span>`; return esc(l); };
     return `${e.titre ? `<p class="t up" style="font-size:32px">${txt(e.titre)}</p>` : ''}${e.note ? `<p class="xs up d1" style="margin-top:10px">${txt(e.note)}</p>` : ''}<div class="term up d1"><div class="term-top"><b>✻</b>Claude Code${e.chemin ? ' · ' + esc(e.chemin) : ''}</div><pre>${(e.lignes || []).map((l, k) => `<span class="ln" style="animation-delay:${(1.1 + k * pas).toFixed(2)}s">${couleur(l)}</span>`).join('\n')}</pre></div>`; },
   fin: e => `<div class="big wipe" style="font-size:96px">${txt(e.grand)}</div>${e.bas ? `<p class="s up d2">${txt(e.bas)}</p>` : ''}${e.note ? `<p class="xs up d3">${txt(e.note)}</p>` : ''}`,
 };
 const POSITION = { terminal: 'haut', kpis: 'centre', fin: 'bas' };
 
+// l'entrée de chaque écran : une animation de l'écran lui-même
+{
+  const st = document.createElement('style');
+  st.textContent = ENT.map((n, i) => { const [du, a, b] = ENTREES[n]; return `.sc.on.e${i}{animation:e${i} ${du}s cubic-bezier(.7,0,.2,1) both}@keyframes e${i}{from{${a}}to{${b}}}`; }).join('');
+  document.head.appendChild(st);
+}
 const frame = document.createElement('div'); frame.className = 'frame';
 const stage = document.createElement('div'); stage.className = 'stage'; frame.appendChild(stage);
 stage.innerHTML = `<div class="bars">${E.map(() => '<i><b></b></i>').join('')}</div><div class="mark">${txt(D.signature)}</div>` +
-  E.map((e, i) => `<div class="sc f-${e.fond || 'sombre'} ${e.position || POSITION[e.type] || ''}">${ECRANS[e.type](e, i)}</div>`).join('');
+  E.map((e, i) => `<div class="sc e${i} f-${e.fond || 'sombre'} ${e.position || POSITION[e.type] || ''}">${ECRANS[e.type](e, i)}</div>`).join('');
 const sc = [...stage.querySelectorAll('.sc')], bb = [...stage.querySelectorAll('.bars b')], mark = stage.querySelector('.mark');
 // La couleur de la barre de stories et de la signature suit le fond de l'écran.
 const TEXTE = { sombre: 'var(--clair)', clair: 'var(--sombre)', accent: 'var(--sombre)', vif: 'var(--clair)' };
@@ -196,19 +296,23 @@ frame.remove();
 // L'état d'un compteur à l'instant L de son écran : montée en 1,3 s, qui ralentit à la fin.
 const poser = (el, L) => { const p = Math.min(1, Math.max(0, L / DUREE_COMPTEUR)), n = +el.dataset.n, dec = +el.dataset.dec; el.textContent = nombre(+(n * (1 - (1 - p) ** 3)).toFixed(dec)); };
 let cur = -1;
+// Montre l'écran i ; s'il suit l'écran affiché, celui-ci reste dessous le temps de l'entrée.
 function montrer(i) {
-  sc.forEach((e, k) => e.classList.toggle('on', k === i));
+  const p = cur, reste = p >= 0 && p === i - 1;
+  sc.forEach((e, k) => { if (k !== i && !(reste && k === p)) e.classList.remove('on'); e.classList.toggle('top', k === i); });
   const e = sc[i]; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
   stage.style.color = couleurTexte(i);
   mark.style.opacity = E[i].type === 'fin' ? 0 : 1;
   cur = i;
+  return reste ? p : -1;
 }
 const instant = t => { const i = Math.max(0, DEB.findLastIndex(x => x <= t + 1e-6)); return [i, t - DEB[i]]; };
 const mm = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 if (PLANCHE) {
   // ---------- planche : chaque écran à son état final ----------
-  const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}.term .ln{opacity:1}';
+  const st = document.createElement('style');
+  st.textContent = '*{animation:none!important;transition:none!important}.term .ln,.cases rect{opacity:1!important}.qm{opacity:.22!important}.parts .seg,.gain,.strike:after{transform:none!important}.ring .arc{stroke-dashoffset:0!important}';
   document.head.appendChild(st);
   const g = document.createElement('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(4,270px);gap:26px 10px;padding:10px;background:#222;width:max-content';
   document.body.appendChild(g);
@@ -224,11 +328,11 @@ if (PLANCHE) {
     c.querySelector('.mark').style.opacity = E[k].type === 'fin' ? 0 : 1;
     f.appendChild(c); cell.appendChild(f);
     const lab = document.createElement('div'); lab.style.cssText = 'font:12px system-ui;color:#ccc;margin-top:4px';
-    lab.textContent = `${k + 1} · ${E[k].type} · ${mm(DEB[k])} · ${DUR[k].toFixed(1)} s`;
+    lab.textContent = `${k + 1} · ${E[k].type}${E[k].visuel ? ' (' + E[k].visuel + ')' : ''} · ${ENT[k]} · ${mm(DEB[k])} · ${DUR[k].toFixed(1)} s`;
     cell.appendChild(lab); g.appendChild(cell);
     const box = ecrans[k].getBoundingClientRect();
-    ecrans[k].querySelectorAll('p,.big,.stack span,.term,.kpis>div,.histo').forEach(el => {
-      if (el.closest('.code')) return; // les lignes du fond décoratif
+    ecrans[k].querySelectorAll('p,.big,.stack span,.term,.kpis>div,.histo,.cases,.parts').forEach(el => {
+      if (el.closest('.vis')) return; // les visuels de fond débordent exprès
       const r = el.getBoundingClientRect();
       if (r.right > box.right + 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.top < box.top + 40) {
         el.style.outline = '3px solid red'; debordements.push({ ecran: k + 1, type: E[k].type, texte: el.textContent.trim().slice(0, 60) });
@@ -242,10 +346,15 @@ if (PLANCHE) {
   document.body.style.background = 'var(--sombre)';
   document.body.appendChild(frame);
   frame.style.cssText = 'width:540px;height:675px';
+  // L'état exact de l'instant t, quel que soit l'instant demandé avant.
   window.seekTo = t => {
     const [i, L] = instant(t);
-    if (i !== cur) montrer(i);
-    document.getAnimations().forEach(a => { a.pause(); a.currentTime = L * 1000; });
+    // pendant l'entrée, l'écran d'avant reste dessous, figé à sa fin
+    const p = i > 0 && L < ENTREES[ENT[i]][0] + .02 ? i - 1 : -1;
+    sc.forEach((e, k) => { e.classList.toggle('on', k === i || k === p); e.classList.toggle('top', k === i); });
+    if (i !== cur) { stage.style.color = couleurTexte(i); mark.style.opacity = E[i].type === 'fin' ? 0 : 1; cur = i; }
+    document.getAnimations().forEach(a => { a.pause(); const g = a.effect && a.effect.target; a.currentTime = (p >= 0 && g && sc[p].contains(g) ? L + DUR[p] : L) * 1000; });
+    if (p >= 0) sc[p].querySelectorAll('[data-n]').forEach(el => poser(el, L + DUR[p]));
     sc[i].querySelectorAll('[data-n]').forEach(el => poser(el, L));
     bb.forEach((b, k) => b.style.transform = `scaleX(${k < i ? 1 : k > i ? 0 : L / DUR[k]})`);
     return T;
@@ -254,26 +363,43 @@ if (PLANCHE) {
 } else {
   // ---------- aperçu ----------
   const p = document.createElement('div'); p.className = 'page';
-  p.innerHTML = `<h1>${esc(D.titre || 'Rétro de l\'année')}</h1><div class="player"></div><div class="ctl"><button id="pp">Pause</button><button id="rs">Rejouer</button><span class="clock" id="clock"></span></div>`;
+  const M = D.musique?.fichier ? D.musique : null;
+  p.innerHTML = `<h1>${esc(D.titre || 'Rétro de l\'année')}</h1><div class="player"></div><div class="ctl"><button id="pp">Pause</button><button id="rs" class="alt">Rejouer</button>${M ? '<button id="snd" class="alt">Activer le son</button>' : ''}<span class="clock" id="clock"></span></div>`;
   document.body.appendChild(p);
   p.querySelector('.player').appendChild(frame);
   const fit = () => stage.style.transform = `scale(${frame.clientWidth / 540})`; new ResizeObserver(fit).observe(frame); fit();
-  const src = E.map((e, i) => [i, e]).filter(([, e]) => e.source || (e.elements || []).some(x => x.source));
+  const src = E.map((e, i) => [i, e]).filter(([, e]) => e.source || (e.elements || []).some(x => x?.source));
   if (src.length) p.insertAdjacentHTML('beforeend', `<table><thead><tr><th>Écran</th><th>Chiffre</th><th>Source</th></tr></thead><tbody>${src.flatMap(([i, e]) => [
     ...(e.source ? [`<tr><td>${i + 1}</td><td>${esc(e.prefixe)}${nombre(+e.valeur || 0)}${esc(e.suffixe)}</td><td>${esc(e.source)}</td></tr>`] : []),
-    ...(e.elements || []).filter(x => x.source).map(x => `<tr><td>${i + 1}</td><td>${nombre(+x.valeur)} ${esc(x.libelle)}</td><td>${esc(x.source)}</td></tr>`)]).join('')}</tbody></table>`);
-  let t0 = performance.now(), off = 0, joue = true;
+    ...(e.elements || []).filter(x => x?.source).map(x => `<tr><td>${i + 1}</td><td>${nombre(+x.valeur)} ${esc(x.libelle)}</td><td>${esc(x.source)}</td></tr>`)]).join('')}</tbody></table>`);
+  // la musique, quand elle joue, donne l'heure aux écrans
+  const A = M ? Object.assign(new Audio('/' + M.fichier), { preload: 'auto' }) : null, DEBUT = +(M?.debut || 0);
+  let t0 = performance.now(), off = 0, joue = true, son = false, precedent = -1;
+  const maintenant = () => son && joue && !A.paused ? A.currentTime - DEBUT : (joue ? off + (performance.now() - t0) / 1000 : off);
+  const caler = t => { if (A) A.currentTime = DEBUT + t; };
   const tick = () => {
-    const t = (joue ? off + (performance.now() - t0) / 1000 : off) % T, [i, L] = instant(t);
-    if (i !== cur) montrer(i);
+    let t = maintenant();
+    if (son && t >= T) { caler(0); t = 0; } // la musique reprend au début de la vidéo
+    t = ((t % T) + T) % T;
+    const [i, L] = instant(t);
+    if (i !== cur) precedent = montrer(i);
+    if (precedent >= 0 && L > ENTREES[ENT[i]][0] + .06) { sc[precedent].classList.remove('on'); precedent = -1; }
     sc[i].querySelectorAll('[data-n]').forEach(el => poser(el, L));
     bb.forEach((b, k) => b.style.transform = `scaleX(${k < i ? 1 : k > i ? 0 : L / DUR[k]})`);
     document.getElementById('clock').textContent = mm(t) + ' / ' + mm(T);
     requestAnimationFrame(tick);
   };
-  const bascule = () => { if (joue) { off += (performance.now() - t0) / 1000; joue = false; } else { t0 = performance.now(); joue = true; } document.getElementById('pp').textContent = joue ? 'Pause' : 'Lecture'; };
+  const bascule = () => {
+    if (joue) { off = maintenant(); joue = false; A?.pause(); } else { t0 = performance.now(); joue = true; if (son) { caler(off % T); A.play().catch(() => {}); } }
+    document.getElementById('pp').textContent = joue ? 'Pause' : 'Lecture';
+  };
   frame.onclick = bascule; document.getElementById('pp').onclick = bascule;
-  document.getElementById('rs').onclick = () => { off = 0; t0 = performance.now(); cur = -1; if (!joue) bascule(); };
+  document.getElementById('rs').onclick = () => { off = 0; t0 = performance.now(); cur = -1; if (son) caler(0); if (!joue) bascule(); };
+  if (A) document.getElementById('snd').onclick = e => {
+    if (!son) { const t = maintenant() % T; son = true; caler(t); if (joue) A.play().catch(() => { son = false; e.target.textContent = 'Activer le son'; }); }
+    else { off = maintenant(); t0 = performance.now(); son = false; A.pause(); }
+    e.target.textContent = son ? 'Couper le son' : 'Activer le son';
+  };
   requestAnimationFrame(tick);
 }
 window.pret = true;

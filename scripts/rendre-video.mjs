@@ -55,6 +55,8 @@ if (fin !== 0) { console.error('ffmpeg a échoué pendant l\'encodage.'); proces
 if (musique) {
   // La musique démarre sur son premier temps (« debut »), dure ce que dure la vidéo, et s'éteint en fondu.
   const deb = +(D.musique.debut || 0) + t0, fondu = +(D.musique.fondu ?? 2), duree = t1 - t0;
+  const dureeMusique = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', musique], { encoding: 'utf8' });
+  if (dureeMusique - deb < duree) console.error(`ATTENTION : la musique s'arrête ${(duree - (dureeMusique - deb)).toFixed(1)} s avant la fin de la vidéo ; la fin sera muette. Prends une piste plus longue ou retire des écrans.`);
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', muette, '-ss', String(deb), '-i', musique,
     '-af', `apad,afade=t=out:st=${Math.max(0, duree - fondu).toFixed(3)}:d=${fondu}`, '-t', duree.toFixed(3),
     '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', SORTIE], { stdio: 'inherit' });
