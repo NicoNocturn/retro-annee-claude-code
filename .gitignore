@@ -4,3 +4,9 @@ donnees.json
 mesures/
 musique/
 sortie/
+
+# Secrets locaux : jamais suivis par git
+.env
+.env.*
+!*.env.example
+*.pem
